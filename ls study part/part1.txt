@@ -1,0 +1,21 @@
+思路：
+
+用c语言编写程序myls.c
+最后用gcc在终端编译： gcc myls.c -o myls
+然后通过./myls执行这个程序，来实现ls命令的功能。
+
+
+比如for example：
+./myls -a   相当于  ls -a
+./myls -ai -t /home     相当于      ls -ai -t /home
+
+
+通过argc和argv  来识取输入的命令中的参数
+
+ls命令的参数样式很多：
+有ls -a -l组合式，
+也有ls -a /home带路径式的，
+还有ls -alR这样好几个字母组合的，
+以及：ls -t、ls -ai -t /home等。
+
+实现的可任意组合的参数有 -a、-l、-R、-t、-r、-i、-s ，并且可以加入路径参数

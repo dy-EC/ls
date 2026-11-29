@@ -3,15 +3,16 @@
 
 int main(int argc,char* argv[])
 {
-    // 输入检测 -a、-l、-R、-t、-r、-i、-s
+    printf("--------------------\n");
+    // 终端输入检测 ———报告
     printf("hello world!\n");
     printf("argc=%d\n", argc);
     for (int i = 0; i < argc; i++) {
         printf("%s\n", argv[i]);
     }
-    printf("----------\n");
+    printf("--------------------\n");
 
-    // 选项统计 (假设 参数只有-a等-加字母的选项参数，和/开头的路径参数，且用户不会输错)
+    // 选项统计 (假设 参数只有-a等-加字母的选项参数，和路径参数，且用户不会输错)
     int a_flag = 0;
     int l_flag = 0;
     int R_flag = 0;
@@ -52,19 +53,23 @@ int main(int argc,char* argv[])
         }
 
     }
-    // 若无路径参数输入，则默认当前路径
+    // 若无路径参数输入，则给路径数组中补充“默认当前路径”
     if(!n_paths)
     {
         paths[n_paths] = ".";
         n_paths++;
     }
 
-    printf("选项激活状态统计：\na:%d\nl:%d\nR:%d\nt:%d\nr:%d\ni:%d\ns:%d\n", a_flag, l_flag, R_flag, t_flag,
-           r_flag, i_flag, s_flag);
+    // 参数和路径读取结果 ———报告
+    printf("选项激活状态统计：\na:%d\nl:%d\nR:%d\nt:%d\nr:%d\ni:%d\ns:%d\n", 
+        a_flag, l_flag, R_flag, t_flag,r_flag, i_flag, s_flag);
     printf("路径统计：\n");
-    for (int i = 0; i < n_paths;i++)
+    printf("路径数：%d\n", n_paths);
+    for (int i = 0; i < n_paths; i++) 
     {
         printf("%s\n", paths[i]);
     }
-        return 0;
+    printf("--------------------\n");
+
+    return 0;
 }
