@@ -1,5 +1,6 @@
 #include<stdio.h>
 #include<string.h>
+#include <sys/stat.h>
 
 int main(int argc,char* argv[])
 {
@@ -70,6 +71,26 @@ int main(int argc,char* argv[])
         printf("%s\n", paths[i]);
     }
     printf("--------------------\n");
+    // 循环处理字符串数组
+    struct stat pathstat[n_paths];
 
-    return 0;
+    for (int i = 0; i < n_paths; i++) 
+    {
+        // 调用stat,同时判失败
+        if(stat(paths[i],&pathstat[i])==-1)
+        {
+            perror("stat");
+            continue;
+        }
+        // 判路径类型
+        if(S_ISREG(pathstat[i].st_mode))
+        {
+            printf("这是个普通文件\n");
+        }
+        if (S_ISDIR(pathstat[i].st_mode)) 
+        {
+            printf("这是个路径\n");
+        }
+    }
+        return 0;
 }
