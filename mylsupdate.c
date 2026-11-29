@@ -4,9 +4,10 @@
 
 int main(int argc,char* argv[])
 {
-    printf("--------------------\n");
-    // 终端输入检测 ———报告
     printf("hello world!\n");
+    // 终端输入检测 ———报告
+    printf("--------------------\n");
+    printf("终端接收参数统计：\n");
     printf("argc=%d\n", argc);
     for (int i = 0; i < argc; i++) {
         printf("%s\n", argv[i]);
@@ -86,6 +87,7 @@ int main(int argc,char* argv[])
         if(S_ISREG(pathstat[i].st_mode))
         {
             printf("这是个普通文件\n");
+            
         }
         if (S_ISDIR(pathstat[i].st_mode)) 
         {
@@ -94,3 +96,12 @@ int main(int argc,char* argv[])
     }
         return 0;
 }
+// if(i_flag)
+// {
+//     printf("%ld\t", pathstat[i].st_ino);
+// }
+// if(s_flag)
+// {
+//     printf("%ld\t", pathstat[i].st_blocks);
+// }
+// if(l_flag)
