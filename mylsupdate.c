@@ -165,8 +165,53 @@ int main(int argc, char* argv[]) {
     printf("--------------------\n");
 
     // 2.对齐：（考虑参数(先后顺序):-i -s -l，若无则直接跳过此步骤）
-    
-    return 0;
+    int max_ino     =   0;
+    int max_blocks  =   0;
+    int max_mode    =   0;
+    int max_nlink   =   0;
+    int max_uid     =   0;
+    int max_gid     =   0;
+    int max_size    =   0;
+    int max_mtime   =   0;
+    for (int i = 1; i < n_docs; i++) 
+    {
+        // ino最长对齐
+        unsigned long int ino = docs[i].st.st_ino;
+        int count_ino = 0;
+        if(!ino)
+        {
+            count_ino = 1;
+        }
+        while (ino > 0)
+        {
+            ino /= 10;
+            count_ino++;
+        }
+        if(count_ino>max_ino)
+        {
+            max_ino = count_ino;
+        }
+
+        // blocks最长对齐
+        unsigned long int blocks = docs[i].st.st_blocks;
+        int count_blocks = 0;
+        if (!blocks) 
+        {
+            count_blocks = 1;
+        }
+        while (blocks > 0) {
+            blocks /= 10;
+            count_blocks++;
+        }
+        if (count_blocks > max_blocks) {
+            max_blocks = count_blocks;
+        }
+    }
+    printf("%d %d\n", max_ino,max_blocks);
+
+        // 3.打印
+
+        return 0;
 }
 
 // 排序函数
