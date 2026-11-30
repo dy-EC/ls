@@ -74,10 +74,15 @@ int main(int argc,char* argv[])
     }
     printf("--------------------\n");
 
-    // 循环处理字符串数组
+    // 循环处理(分类)路径读取的字符串数组
     struct stat pathstat[n_paths];
 
     printf("stat判断分类:\n");
+    char* docs[100];
+    int n_docs = 0;
+    char* coms[100];
+    int n_coms = 0;
+
     for (int i = 0; i < n_paths; i++) 
     {
         // 调用stat,同时判失败
@@ -91,14 +96,30 @@ int main(int argc,char* argv[])
         if(S_ISREG(pathstat[i].st_mode))
         {
             printf("这是个普通文件:     %s\n",paths[i]);
-            
+            docs[n_docs] = paths[i];
+            n_docs++;
         }
         if (S_ISDIR(pathstat[i].st_mode)) 
         {
             printf("这是个目录:         %s\n", paths[i]);
+            coms[n_coms] = paths[i];
+            n_coms++;
         }
     }
-        return 0;
+
+    //路径分类结果 ——报告
+    printf("\n文件类分类结果：\n数量：%d\n", n_docs);
+    for (int i = 0; i < n_docs; i++) {
+        printf("%s\n",docs[i]);
+    }
+    printf("目录类分类结果：\n数量：%d\n", n_coms);
+    for (int i = 0; i < n_coms; i++) 
+    {
+        printf("%s\n",coms[i]);
+    }
+    printf("--------------------\n");
+    
+    return 0;
 }
 // if(i_flag)
 // {
