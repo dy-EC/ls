@@ -9,8 +9,11 @@ typedef struct divide  // 用结构体储存分类 保留stat信息
     struct stat st;
 } DVD;
 
-int main(int argc,char* argv[])
-{
+int cmp_name(const void* a, const void* b); // 字典序比较函数声明
+int cmp_time(const void* a, const void* b); // 时间序比较函数声明
+void opposite(DVD* docs, int n_docs); // 倒序函数声明
+
+int main(int argc, char* argv[]) {
     printf("hello world!\n");
     printf("--------------------\n");
 
@@ -141,17 +144,57 @@ int main(int argc,char* argv[])
     if(t_flag)
     {
         // 时间顺序从新到旧
+        qsort(docs, n_docs, sizeof(DVD), cmp_time);
     }
     else
     {
         // 字典序
+        qsort(docs, n_docs, sizeof(DVD), cmp_name);
     }
     if(r_flag)
     {
         // 倒序
+        opposite(docs, n_docs);
     }
-    return 0;
+
+    // 文件类排序结果 ——报告
+    for (int i = 0; i < n_docs;i++)
+    {
+        printf("%s", docs[i].path);
+        printf("  %ld\n", docs[i].st.st_mtime);
+    }
+        return 0;
 }
+
+// 排序函数
+int cmp_name(const void *a,const void *b)
+{   // 字典序排序
+    const DVD aa = *(const DVD*)a;
+    const DVD bb = *(const DVD*)b;
+    return strcmp(aa.path, bb.path);
+}
+int cmp_time(const void *a,const void *b)
+{   // 时间序排序
+    const DVD aa = *(const DVD*)a;
+    const DVD bb = *(const DVD*)b;
+    return (aa.st.st_mtime < bb.st.st_mtime) -
+           (aa.st.st_mtime > bb.st.st_mtime); //防溢出
+}
+void opposite(DVD* docs,int n_docs)
+{
+    DVD temp[500];
+    int n_temp = 0;
+    for (; n_temp < n_docs;n_temp++)
+    {
+        temp[n_temp] = docs[n_docs-1-n_temp];
+    }
+    n_temp--;
+    for (; n_temp >= 0; n_temp--) 
+    {
+        docs[n_temp] = temp[n_temp];
+    }
+}
+
 // if(i_flag)
 // {
 //     printf("%ld\t", pathstat[i].st_ino);
