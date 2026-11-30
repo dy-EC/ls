@@ -99,26 +99,30 @@ int main(int argc,char* argv[])
             docs[n_docs] = paths[i];
             n_docs++;
         }
-        if (S_ISDIR(pathstat[i].st_mode)) 
+        else if (S_ISDIR(pathstat[i].st_mode)) 
         {
             printf("这是个目录:         %s\n", paths[i]);
             coms[n_coms] = paths[i];
             n_coms++;
         }
+        else
+        {
+            printf("未定义该类型的分类：  %s\n", paths[i]);
+        }
     }
 
     //路径分类结果 ——报告
-    printf("\n文件类分类结果：\n数量：%d\n", n_docs);
+    printf("\n文件类分类结果：数量：%d\n", n_docs);
     for (int i = 0; i < n_docs; i++) {
         printf("%s\n",docs[i]);
     }
-    printf("目录类分类结果：\n数量：%d\n", n_coms);
+    printf("目录类分类结果：数量：%d\n", n_coms);
     for (int i = 0; i < n_coms; i++) 
     {
         printf("%s\n",coms[i]);
     }
     printf("--------------------\n");
-    
+
     return 0;
 }
 // if(i_flag)
