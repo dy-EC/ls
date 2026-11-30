@@ -2,6 +2,7 @@
 #include<stdlib.h>
 #include<string.h>
 #include <sys/stat.h>
+#include <locale.h>
 
 typedef struct divide  // 用结构体储存分类 保留stat信息
 {
@@ -141,6 +142,8 @@ int main(int argc, char* argv[]) {
     printf("--------------------\n");
 
     // 处理文件类：1.排序（考虑参数：-t -r）
+    setlocale(LC_COLLATE, "");// 优化字典序：中文在前，不区分大小写
+    
     if(t_flag)
     {
         // 时间顺序从新到旧
@@ -171,7 +174,7 @@ int cmp_name(const void *a,const void *b)
 {   // 字典序排序
     const DVD* aa = (const DVD*)a;
     const DVD* bb = (const DVD*)b;
-    return strcmp(aa->path, bb->path);
+    return strcoll(aa->path, bb->path);
 }
 int cmp_time(const void *a,const void *b)
 {   // 时间序排序
