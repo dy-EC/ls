@@ -160,8 +160,8 @@ int main(int argc, char* argv[]) {
     // 文件类排序结果 ——报告
     for (int i = 0; i < n_docs;i++)
     {
-        printf("%s", docs[i].path);
-        printf("  %ld\n", docs[i].st.st_mtime);
+        printf("%s\n", docs[i].path);
+        // printf("  %ld\n", docs[i].st.st_mtime);
     }
         return 0;
 }
@@ -169,16 +169,16 @@ int main(int argc, char* argv[]) {
 // 排序函数
 int cmp_name(const void *a,const void *b)
 {   // 字典序排序
-    const DVD aa = *(const DVD*)a;
-    const DVD bb = *(const DVD*)b;
-    return strcmp(aa.path, bb.path);
+    const DVD* aa = (const DVD*)a;
+    const DVD* bb = (const DVD*)b;
+    return strcmp(aa->path, bb->path);
 }
 int cmp_time(const void *a,const void *b)
 {   // 时间序排序
-    const DVD aa = *(const DVD*)a;
-    const DVD bb = *(const DVD*)b;
-    return (aa.st.st_mtime < bb.st.st_mtime) -
-           (aa.st.st_mtime > bb.st.st_mtime); //防溢出
+    const DVD* aa = (const DVD *)a;
+    const DVD* bb = (const DVD *)b;
+    return (aa->st.st_mtime < bb->st.st_mtime) -
+           (aa->st.st_mtime > bb->st.st_mtime); //防溢出
 }
 void opposite(DVD* docs,int n_docs)
 {
