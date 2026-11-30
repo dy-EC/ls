@@ -81,7 +81,7 @@ int main(int argc,char* argv[])
     printf("--------------------\n");
 
     // 循环处理(分类)路径读取的字符串数组
-    struct stat pathstat[n_paths];
+    // struct stat pathstat[n_paths]; //优化掉，直接在for中创建临时变量，分给分类结构体数组
 
     printf("stat判断分类:\n");
 
@@ -94,26 +94,27 @@ int main(int argc,char* argv[])
 
     for (int i = 0; i < n_paths; i++) 
     {
+        struct stat pathstat; // 优化后的临时变量
         // 调用stat,同时判失败
-        if(lstat(paths[i],&pathstat[i])==-1)
+        if(lstat(paths[i],&pathstat)==-1)
         {
             perror("lstat");
             printf("%s\n", paths[i]);
             continue;
         }
-        // 判路径类型
-        if(S_ISREG(pathstat[i].st_mode))
+        // 判路径类型 并分类
+        if(S_ISREG(pathstat.st_mode))
         {
             printf("这是个普通文件:     %s\n",paths[i]);
             docs[n_docs].path = paths[i];
-            docs[n_docs].st = pathstat[i];
+            docs[n_docs].st = pathstat;
             n_docs++;
         }
-        else if (S_ISDIR(pathstat[i].st_mode)) 
+        else if (S_ISDIR(pathstat.st_mode)) 
         {
             printf("这是个目录:         %s\n", paths[i]);
             coms[n_coms].path = paths[i];
-            coms[n_coms].st = pathstat[i];
+            coms[n_coms].st = pathstat;
             n_coms++;
         }
         else
