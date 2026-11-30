@@ -1,8 +1,10 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
-#include <sys/stat.h>
-#include <locale.h>
+#include<sys/stat.h>
+#include<locale.h>
+#include<pwd.h>
+#include<grp.h>
 
 typedef struct divide  // 用结构体储存分类 保留stat信息
 {
@@ -13,6 +15,7 @@ typedef struct divide  // 用结构体储存分类 保留stat信息
 int cmp_name(const void* a, const void* b); // 字典序比较函数声明
 int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
+int maxlen(int data, int* max); //比较、更新最大值函数声明
 
 int main(int argc, char* argv[]) {
     printf("hello world!\n");
@@ -167,50 +170,75 @@ int main(int argc, char* argv[]) {
     // 2.对齐：（考虑参数(先后顺序):-i -s -l，若无则直接跳过此步骤）
     int max_ino     =   0;
     int max_blocks  =   0;
-    int max_mode    =   0;
+    int max_mode    =   10;
     int max_nlink   =   0;
     int max_uid     =   0;
     int max_gid     =   0;
     int max_size    =   0;
     int max_mtime   =   0;
+
+    int blockscount = 0;
     for (int i = 1; i < n_docs; i++) 
     {
         // ino最长对齐
         unsigned long int ino = docs[i].st.st_ino;
-        int count_ino = 0;
-        if(!ino)
-        {
-            count_ino = 1;
-        }
-        while (ino > 0)
-        {
-            ino /= 10;
-            count_ino++;
-        }
-        if(count_ino>max_ino)
-        {
-            max_ino = count_ino;
-        }
+        maxlen(ino, &max_ino);
 
         // blocks最长对齐
         unsigned long int blocks = docs[i].st.st_blocks;
-        int count_blocks = 0;
-        if (!blocks) 
+        blockscount += blocks;
+        maxlen(blocks, &max_blocks);
+
+        // nlink
+        unsigned long int nlink = docs[i].st.st_nlink;
+        maxlen(nlink, &max_nlink);
+
+        // size
+        unsigned long int size = docs[i].st.st_size;
+        maxlen(size, &max_size);
+
+        //uid
+        struct passwd* uid;
+        uid = getpwuid(docs[i].st.st_uid);
+        int uidlen = strlen(uid->pw_name);
+        if(uidlen>max_uid)
         {
-            count_blocks = 1;
+            max_uid = uidlen;
         }
-        while (blocks > 0) {
-            blocks /= 10;
-            count_blocks++;
-        }
-        if (count_blocks > max_blocks) {
-            max_blocks = count_blocks;
+
+        //gid
+        struct group* gid;
+        gid = getgrgid(docs[i].st.st_gid);
+        int gidlen = strlen(gid->gr_name);
+        if(gidlen>max_gid)
+        {
+            max_gid = gidlen;
         }
     }
-    printf("%d %d\n", max_ino,max_blocks);
+    printf("%d %d %d %d %d %d\n", 
+        max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
 
         // 3.打印
-
+    if (s_flag) 
+    {
+        printf("总计 %d\n", blockscount);
+    }
+    for (int i = 0; i < n_docs;i++)
+    {
+        if(i_flag)
+        {
+            printf("%*ld ", max_ino, docs[i].st.st_ino);
+        }
+        if(s_flag)
+        {
+            printf("%*ld ", max_blocks, docs[i].st.st_blocks);
+        }
+        if(l_flag)
+        {
+            printf("l ");
+        }
+        printf("%s\n", docs[i].path);
+    }
         return 0;
 }
 
@@ -232,8 +260,9 @@ int cmp_time(const void *a,const void *b)
     }
     return strcoll(aa->path, bb->path);
 }
+
 void opposite(DVD* docs,int n_docs)
-{
+{   //反序函数
     DVD temp[500];
     int n_temp = 0;
     for (; n_temp < n_docs;n_temp++)
@@ -246,13 +275,17 @@ void opposite(DVD* docs,int n_docs)
         docs[n_temp] = temp[n_temp];
     }
 }
-
-// if(i_flag)
-// {
-//     printf("%ld\t", pathstat[i].st_ino);
-// }
-// if(s_flag)
-// {
-//     printf("%ld\t", pathstat[i].st_blocks);
-// }
-// if(l_flag)
+int maxlen(int data,int *max)
+{   //比较 更新最大值
+    int count = 0;
+    if (!data) {
+        count = 1;
+    }
+    while (data > 0) {
+        data /= 10;
+        count++;
+    }
+    if (count > *max) {
+        *max = count;
+    }
+}
