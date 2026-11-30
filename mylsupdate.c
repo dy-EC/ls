@@ -5,8 +5,9 @@
 int main(int argc,char* argv[])
 {
     printf("hello world!\n");
-    // 终端输入检测 ———报告
     printf("--------------------\n");
+
+    // 终端输入检测 ———报告
     printf("终端接收参数统计：\n");
     printf("argc=%d\n", argc);
     for (int i = 0; i < argc; i++) {
@@ -72,26 +73,29 @@ int main(int argc,char* argv[])
         printf("%s\n", paths[i]);
     }
     printf("--------------------\n");
+
     // 循环处理字符串数组
     struct stat pathstat[n_paths];
 
+    printf("stat判断分类:\n");
     for (int i = 0; i < n_paths; i++) 
     {
         // 调用stat,同时判失败
         if(stat(paths[i],&pathstat[i])==-1)
         {
             perror("stat");
+            printf("%s\n", paths[i]);
             continue;
         }
         // 判路径类型
         if(S_ISREG(pathstat[i].st_mode))
         {
-            printf("这是个普通文件\n");
+            printf("这是个普通文件:     %s\n",paths[i]);
             
         }
         if (S_ISDIR(pathstat[i].st_mode)) 
         {
-            printf("这是个路径\n");
+            printf("这是个目录:         %s\n", paths[i]);
         }
     }
         return 0;
