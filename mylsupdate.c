@@ -1,4 +1,5 @@
 #include<stdio.h>
+#include<stdlib.h>
 #include<string.h>
 #include <sys/stat.h>
 
@@ -136,6 +137,19 @@ int main(int argc,char* argv[])
     }
     printf("--------------------\n");
 
+    // 处理文件类：1.排序（考虑参数：-t -r）
+    if(t_flag)
+    {
+        // 时间顺序从新到旧
+    }
+    else
+    {
+        // 字典序
+    }
+    if(r_flag)
+    {
+        // 倒序
+    }
     return 0;
 }
 // if(i_flag)
