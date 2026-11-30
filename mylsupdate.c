@@ -178,14 +178,14 @@ int main(int argc, char* argv[]) {
     int max_mtime   =   0;
 
     int blockscount = 0;
-    for (int i = 1; i < n_docs; i++) 
+    for (int i = 0; i < n_docs; i++) 
     {
         // ino最长对齐
         unsigned long int ino = docs[i].st.st_ino;
         maxlen(ino, &max_ino);
 
         // blocks最长对齐
-        unsigned long int blocks = docs[i].st.st_blocks;
+        unsigned long int blocks = docs[i].st.st_blocks/2;
         blockscount += blocks;
         maxlen(blocks, &max_blocks);
 
@@ -231,7 +231,7 @@ int main(int argc, char* argv[]) {
         }
         if(s_flag)
         {
-            printf("%*ld ", max_blocks, docs[i].st.st_blocks);
+            printf("%*ld ", max_blocks, docs[i].st.st_blocks/2);
         }
         if(l_flag)
         {
