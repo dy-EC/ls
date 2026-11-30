@@ -91,7 +91,6 @@ int main(int argc, char* argv[]) {
     printf("stat判断分类:\n");
 
     // 此处定义结构体，放在了main函数前，向前回看结构体
-
     DVD docs[500];
     int n_docs = 0;
     DVD coms[500];
@@ -142,21 +141,18 @@ int main(int argc, char* argv[]) {
     printf("--------------------\n");
 
     // 处理文件类：1.排序（考虑参数：-t -r）
-    setlocale(LC_COLLATE, "");// 优化字典序：中文在前，不区分大小写
-    
+    setlocale(LC_COLLATE, "");// 优化字典序：仿ls(中文在前，不区分大小写)
     if(t_flag)
-    {
-        // 时间顺序从新到旧
+    {           // 时间顺序从新到旧
         qsort(docs, n_docs, sizeof(DVD), cmp_time);
     }
     else
-    {
-        // 字典序
+    {           // 字典序
         qsort(docs, n_docs, sizeof(DVD), cmp_name);
     }
+
     if(r_flag)
-    {
-        // 倒序
+    {           // 倒序
         opposite(docs, n_docs);
     }
 
@@ -166,7 +162,11 @@ int main(int argc, char* argv[]) {
         printf("%s\n", docs[i].path);
         // printf("  %ld\n", docs[i].st.st_mtime);
     }
-        return 0;
+    printf("--------------------\n");
+
+    // 2.对齐：（考虑参数(先后顺序):-i -s -l，若无则直接跳过此步骤）
+    
+    return 0;
 }
 
 // 排序函数
@@ -180,8 +180,12 @@ int cmp_time(const void *a,const void *b)
 {   // 时间序排序
     const DVD* aa = (const DVD *)a;
     const DVD* bb = (const DVD *)b;
-    return (aa->st.st_mtime < bb->st.st_mtime) -
-           (aa->st.st_mtime > bb->st.st_mtime); //防溢出
+    if (aa->st.st_mtime != bb->st.st_mtime)
+    {
+        return (aa->st.st_mtime < bb->st.st_mtime) -
+               (aa->st.st_mtime > bb->st.st_mtime);  // 防溢出
+    }
+    return strcoll(aa->path, bb->path);
 }
 void opposite(DVD* docs,int n_docs)
 {
