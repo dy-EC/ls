@@ -2,6 +2,12 @@
 #include<string.h>
 #include <sys/stat.h>
 
+typedef struct divide  // 用结构体储存分类 保留stat信息
+{
+    char* path;
+    struct stat st;
+} DVD;
+
 int main(int argc,char* argv[])
 {
     printf("hello world!\n");
@@ -24,7 +30,7 @@ int main(int argc,char* argv[])
     int i_flag = 0;
     int s_flag = 0;
     // 路径统计与保存
-    char* paths[100];
+    char* paths[500];
     int n_paths = 0;
 
     for (int i = 1; i < argc; i++) 
@@ -78,17 +84,20 @@ int main(int argc,char* argv[])
     struct stat pathstat[n_paths];
 
     printf("stat判断分类:\n");
-    char* docs[100];
+
+    // 此处定义结构体，放在了main函数前，向前回看结构体
+
+    DVD docs[500];
     int n_docs = 0;
-    char* coms[100];
+    DVD coms[500];
     int n_coms = 0;
 
     for (int i = 0; i < n_paths; i++) 
     {
         // 调用stat,同时判失败
-        if(stat(paths[i],&pathstat[i])==-1)
+        if(lstat(paths[i],&pathstat[i])==-1)
         {
-            perror("stat");
+            perror("lstat");
             printf("%s\n", paths[i]);
             continue;
         }
@@ -96,13 +105,15 @@ int main(int argc,char* argv[])
         if(S_ISREG(pathstat[i].st_mode))
         {
             printf("这是个普通文件:     %s\n",paths[i]);
-            docs[n_docs] = paths[i];
+            docs[n_docs].path = paths[i];
+            docs[n_docs].st = pathstat[i];
             n_docs++;
         }
         else if (S_ISDIR(pathstat[i].st_mode)) 
         {
             printf("这是个目录:         %s\n", paths[i]);
-            coms[n_coms] = paths[i];
+            coms[n_coms].path = paths[i];
+            coms[n_coms].st = pathstat[i];
             n_coms++;
         }
         else
@@ -113,13 +124,14 @@ int main(int argc,char* argv[])
 
     //路径分类结果 ——报告
     printf("\n文件类分类结果：数量：%d\n", n_docs);
-    for (int i = 0; i < n_docs; i++) {
-        printf("%s\n",docs[i]);
+    for (int i = 0; i < n_docs; i++) 
+    {
+        printf("%s\n",docs[i].path);
     }
     printf("目录类分类结果：数量：%d\n", n_coms);
     for (int i = 0; i < n_coms; i++) 
     {
-        printf("%s\n",coms[i]);
+        printf("%s\n",coms[i].path);
     }
     printf("--------------------\n");
 
