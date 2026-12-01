@@ -306,9 +306,14 @@ int main(int argc, char* argv[]) {
         {
             printf("%s\n", docs[i].path);
         }
-        
     }
-        return 0;
+    //文件类结束，打印换行
+    printf("\n");
+
+    printf("--------------------\n");
+
+    //处理目录类
+    return 0;
 }
 
 // 排序函数
