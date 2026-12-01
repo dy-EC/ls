@@ -160,6 +160,7 @@ int main(int argc, char* argv[]) {
     }
 
     // 文件类排序结果 ——报告
+    printf("文件类排序结果:\n");
     for (int i = 0; i < n_docs;i++)
     {
         printf("%s\n", docs[i].path);
@@ -217,8 +218,9 @@ int main(int argc, char* argv[]) {
     }
     printf("%d %d %d %d %d %d\n", 
         max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
+    printf("--------------------\n");
 
-        // 3.打印
+    // 3.打印
     if (s_flag) 
     {
         printf("总计 %d\n", blockscount);
