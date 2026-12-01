@@ -268,8 +268,24 @@ int main(int argc, char* argv[]) {
             strftime(strtime, sizeof(strtime), "%b %e %H:%M", &mtm);
             printf("%s ", strtime);
         }
-
-        printf(" %s\n", docs[i].path);
+        //判断文件名是否有空格->加单引号
+        int space_flag = 0;
+        for (int ii = 0; docs[i].path[ii] != '\0';ii++)
+        {
+            if (docs[i].path[ii]==' ')
+            {
+                space_flag = 1;
+                break;
+            }
+        }
+        if(space_flag)
+        {
+            printf("\'%s\'\n", docs[i].path);
+        }
+        else
+        {
+            printf(" %s\n", docs[i].path);
+        }
     }
         return 0;
 }
