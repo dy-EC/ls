@@ -175,12 +175,12 @@ int main(int argc, char* argv[]) {
     // 2.对齐：（考虑参数(先后顺序):-i -s -l，若无则直接跳过此步骤）
     int max_ino     =   0;
     int max_blocks  =   0;
-    int max_mode    =   10;
+    //int max_mode    =   10;
     int max_nlink   =   0;
     int max_uid     =   0;
     int max_gid     =   0;
     int max_size    =   0;
-    int max_mtime   =   0;
+    //int max_mtime   =   0;
 
     // 判断文件名是否有空格->加单引号
     int space_flag = 0;
@@ -240,10 +240,10 @@ int main(int argc, char* argv[]) {
     printf("--------------------\n");
 
     // 3.打印
-    if (s_flag) 
-    {
-        printf("总计 %d\n", blockscount);
-    }
+    // if (s_flag) 
+    // {
+    //     printf("总计 %d\n", blockscount);
+    // }                                      ps:搞错了 文件类集合不用打印总计
     for (int i = 0; i < n_docs;i++)
     {
         if(i_flag) // inode
