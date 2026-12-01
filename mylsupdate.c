@@ -182,7 +182,10 @@ int main(int argc, char* argv[]) {
     int max_size    =   0;
     int max_mtime   =   0;
 
-    int blockscount = 0;
+    // 判断文件名是否有空格->加单引号
+    int space_flag = 0;
+
+    int blockscount = 0; // 总计
     for (int i = 0; i < n_docs; i++) 
     {
         // ino最长对齐
@@ -218,6 +221,18 @@ int main(int argc, char* argv[]) {
         if(gidlen>max_gid)
         {
             max_gid = gidlen;
+        }
+        //space flag
+        if(!space_flag)
+        {
+            for (int ii = 0; docs[i].path[ii] != '\0';ii++)
+            {
+                if (docs[i].path[ii]==' ')
+                {
+                    space_flag = 1;
+                    break;
+                }
+            }
         }
     }
     printf("%d %d %d %d %d %d\n", 
@@ -269,23 +284,29 @@ int main(int argc, char* argv[]) {
             printf("%s ", strtime);
         }
         //判断文件名是否有空格->加单引号
-        int space_flag = 0;
-        for (int ii = 0; docs[i].path[ii] != '\0';ii++)
-        {
-            if (docs[i].path[ii]==' ')
-            {
-                space_flag = 1;
-                break;
-            }
-        }
         if(space_flag)
         {
-            printf("\'%s\'\n", docs[i].path);
+            int temp_flag = 0;
+            for (int ii = 0; docs[i].path[ii] != '\0'; ii++) {
+                if (docs[i].path[ii] == ' ') {
+                    temp_flag = 1;
+                    break;
+                }
+            }
+            if(temp_flag)
+            {
+                printf("\'%s\'\n", docs[i].path);
+            }
+            else
+            {
+                printf(" %s\n", docs[i].path);
+            }
         }
         else
         {
-            printf(" %s\n", docs[i].path);
+            printf("%s\n", docs[i].path);
         }
+        
     }
         return 0;
 }
