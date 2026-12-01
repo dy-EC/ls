@@ -5,6 +5,7 @@
 #include<locale.h>
 #include<pwd.h>
 #include<grp.h>
+#include<unistd.h>
 
 typedef struct divide  // 用结构体储存分类 保留stat信息
 {
@@ -16,6 +17,7 @@ int cmp_name(const void* a, const void* b); // 字典序比较函数声明
 int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
 void maxlen(int data, int* max); //比较、更新最大值函数声明
+void modetransfer(mode_t mode, char* str);
 
 int main(int argc, char* argv[]) {
     printf("hello world!\n");
@@ -227,18 +229,35 @@ int main(int argc, char* argv[]) {
     }
     for (int i = 0; i < n_docs;i++)
     {
-        if(i_flag)
+        if(i_flag) // inode
         {
             printf("%*ld ", max_ino, docs[i].st.st_ino);
         }
-        if(s_flag)
+
+        if(s_flag) // blocks
         {
             printf("%*ld ", max_blocks, docs[i].st.st_blocks/2);
         }
-        if(l_flag)
+
+        if(l_flag) //-l
         {
-            printf("l ");
+            //printf("l ");// 初步占位示意
+            // mode类型与权限
+            char str_mode[15];
+            modetransfer(docs[i].st.st_mode, str_mode);
+            printf("%s ", str_mode);
+            //nlink
+            printf("%*ld ", max_nlink, docs[i].st.st_nlink);
+            //uid
+            struct passwd* uid;
+            uid = getpwuid(docs[i].st.st_uid);
+            printf("%*s ", max_uid, uid->pw_name);
+            //gid
+            struct group* gid;
+            gid = getgrgid(docs[i].st.st_gid);
+            printf("%*s ", max_gid, gid->gr_name);
         }
+
         printf("%s\n", docs[i].path);
     }
         return 0;
@@ -290,4 +309,40 @@ void maxlen(int data,int *max)
     if (count > *max) {
         *max = count;
     }
+}
+void modetransfer(mode_t mode,char* str)
+{   // 类型和权限
+    //文件类型
+    if(S_ISREG(mode)) str[0] = '-';
+    else if(S_ISDIR(mode)) str[0] = 'd';
+    else if(S_ISLNK(mode)) str[0] = 'l';
+    else if(S_ISCHR(mode)) str[0] = 'c';
+    else if(S_ISBLK(mode)) str[0] = 'b';
+    else if(S_ISFIFO(mode)) str[0] = 'p';
+    else if(S_ISSOCK(mode)) str[0] = 's';
+    else str[0] = '?';
+    //权限
+    str[1] = (mode & S_IRUSR) ? 'r' : '-';
+    str[2] = (mode & S_IWUSR) ? 'w' : '-';
+    if (mode & S_ISUID){
+        str[3] = (mode & S_IXUSR) ? 's' : 'S';
+    }else{
+        str[3] = (mode & S_IXUSR) ? 'x' : '-';
+    }
+
+    str[4] = (mode & S_IRGRP) ? 'r' : '-';
+    str[5] = (mode & S_IWGRP) ? 'w' : '-';
+    if (mode & S_ISGID)
+        str[6] = (mode & S_IXGRP) ? 's' : 'S';
+    else
+        str[6] = (mode & S_IXGRP) ? 'x' : '-';
+
+    str[7] = (mode & S_IROTH) ? 'r' : '-';
+    str[8] = (mode & S_IWOTH) ? 'w' : '-';
+    if (mode & S_ISVTX) /* sticky */
+        str[9] = (mode & S_IXOTH) ? 't' : 'T';
+    else
+        str[9] = (mode & S_IXOTH) ? 'x' : '-';
+
+    str[10] = '\0';
 }
