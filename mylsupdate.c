@@ -21,7 +21,7 @@ int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
 void maxlen(int data, int* max); //比较、更新最大值函数声明
 void modetransfer(mode_t mode, char* str);  // 类型和权限翻译函数声明
-void content(DVD* coms); //处理目录类的函数声明
+void content(DVD* coms,int a_flag); //处理目录类的函数声明
 
 int main(int argc, char* argv[]) {
     printf("hello world!\n");
@@ -340,7 +340,7 @@ int main(int argc, char* argv[]) {
     //对每个目录依次处理
     for (int i = 0; i < n_coms;i++)
     {
-        content(&coms[i]);
+        content(&coms[i],a_flag);
     }
         return 0;
 }
@@ -428,7 +428,7 @@ void modetransfer(mode_t mode,char* str)
 
     str[10] = '\0';
 }
-void content(DVD* coms)
+void content(DVD* coms,int a_flag)
 {
     //打开
     DIR* dir = opendir(coms->path);
@@ -440,19 +440,28 @@ void content(DVD* coms)
     }
     
     //统计元素个数，然后malloc获取储存结构体内存
+    struct dirent* read;
     int n_content=0;
-    while(readdir(dir)!=NULL)
+    while((read=readdir(dir))!=NULL)
     {
+        if (!a_flag && (read->d_name[0] == '.')) 
+        {
+            continue;
+        }
         n_content++;
     }
     printf("n_content:%d\n", n_content);
     DVD* cont = (DVD*)malloc(n_content * sizeof(DVD));
     int n_cont = 0;
 
-    // 再次读取，写入信息
-    struct dirent *read;
+    // 再次读取，写入信息 (注意-a)
     while((read=readdir(dir))!=NULL)
     {
+        //判-a
+        if(!a_flag&&(read->d_name[0]=='.'))
+        {
+            continue;
+        }
         cont[n_cont].path = read->d_name;
         
         // 调用stat,同时判失败
