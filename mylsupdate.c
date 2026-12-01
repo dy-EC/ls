@@ -453,18 +453,21 @@ void content(DVD* coms,int a_flag)
     printf("n_content:%d\n", n_content);
     DVD* cont = (DVD*)malloc(n_content * sizeof(DVD));
     int n_cont = 0;
+    closedir(dir);
 
+    DIR* dir1 = opendir(coms->path);
     // 再次读取，写入信息 (注意-a)
-    while((read=readdir(dir))!=NULL)
+    while((read=readdir(dir1))!=NULL)
     {
         //判-a
         if(!a_flag&&(read->d_name[0]=='.'))
         {
             continue;
         }
-        cont[n_cont].path = read->d_name;
-        
-        // 调用stat,同时判失败
+        //cont[n_cont].path = read->d_name;
+        strcpy(cont[n_cont].path, read->d_name);
+
+        // 调用stat,同时判败。并且写入cont数组
         struct stat pathstat;
         if (lstat(cont[n_cont].path, &pathstat)==-1)
         {
@@ -475,6 +478,13 @@ void content(DVD* coms,int a_flag)
         cont[n_cont].st = pathstat;
         n_cont++;
     }
-    free(cont);
-    closedir(dir);
+    //写入结果 ——报告
+    printf("写入结果：数量：%d\n", n_cont);
+    for (int i = 0; i < n_cont;i++)
+    {
+        printf("%s\n", cont[i].path);
+    }
+
+        free(cont);
+    closedir(dir1);
 }
