@@ -6,6 +6,8 @@
 #include<pwd.h>
 #include<grp.h>
 #include<unistd.h>
+#include<time.h>
+#include<locale.h>
 
 typedef struct divide  // 用结构体储存分类 保留stat信息
 {
@@ -256,9 +258,18 @@ int main(int argc, char* argv[]) {
             struct group* gid;
             gid = getgrgid(docs[i].st.st_gid);
             printf("%*s ", max_gid, gid->gr_name);
+            //size
+            printf("%*ld ", max_size, docs[i].st.st_size);
+            //mtime
+            struct tm mtm;
+            localtime_r(&docs[i].st.st_mtime, &mtm);
+            char strtime[100];
+            setlocale(LC_TIME, "");
+            strftime(strtime, sizeof(strtime), "%b %e %H:%M", &mtm);
+            printf("%s ", strtime);
         }
 
-        printf("%s\n", docs[i].path);
+        printf(" %s\n", docs[i].path);
     }
         return 0;
 }
