@@ -8,6 +8,7 @@
 #include<unistd.h>
 #include<time.h>
 #include<locale.h>
+#include<dirent.h>
 
 typedef struct divide  // 用结构体储存分类 保留stat信息
 {
@@ -19,7 +20,8 @@ int cmp_name(const void* a, const void* b); // 字典序比较函数声明
 int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
 void maxlen(int data, int* max); //比较、更新最大值函数声明
-void modetransfer(mode_t mode, char* str);
+void modetransfer(mode_t mode, char* str);  // 类型和权限翻译函数声明
+void content(DVD* coms); //处理目录类的函数声明
 
 int main(int argc, char* argv[]) {
     printf("hello world!\n");
@@ -338,7 +340,7 @@ int main(int argc, char* argv[]) {
     //对每个目录依次处理
     for (int i = 0; i < n_coms;i++)
     {
-
+        content(&coms[i]);
     }
         return 0;
 }
@@ -425,4 +427,45 @@ void modetransfer(mode_t mode,char* str)
         str[9] = (mode & S_IXOTH) ? 'x' : '-';
 
     str[10] = '\0';
+}
+void content(DVD* coms)
+{
+    //打开
+    DIR* dir = opendir(coms->path);
+    if (!dir) 
+    {
+        perror("opendir");
+        printf("%s", coms->path);
+        return;
+    }
+    
+    //统计元素个数，然后malloc获取储存结构体内存
+    int n_content=0;
+    while(readdir(dir)!=NULL)
+    {
+        n_content++;
+    }
+    printf("n_content:%d\n", n_content);
+    DVD* cont = (DVD*)malloc(n_content * sizeof(DVD));
+    int n_cont = 0;
+
+    // 再次读取，写入信息
+    struct dirent *read;
+    while((read=readdir(dir))!=NULL)
+    {
+        cont[n_cont].path = read->d_name;
+        
+        // 调用stat,同时判失败
+        struct stat pathstat;
+        if (lstat(cont[n_cont].path, &pathstat)==-1)
+        {
+            perror("lstat");
+            printf("%s\n", cont[n_cont].path);
+            continue;
+        }
+        cont[n_cont].st = pathstat;
+        n_cont++;
+    }
+    free(cont);
+    closedir(dir);
 }
