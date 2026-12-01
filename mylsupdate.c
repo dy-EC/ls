@@ -15,7 +15,7 @@ typedef struct divide  // 用结构体储存分类 保留stat信息
 int cmp_name(const void* a, const void* b); // 字典序比较函数声明
 int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
-int maxlen(int data, int* max); //比较、更新最大值函数声明
+void maxlen(int data, int* max); //比较、更新最大值函数声明
 
 int main(int argc, char* argv[]) {
     printf("hello world!\n");
@@ -91,13 +91,13 @@ int main(int argc, char* argv[]) {
     // 循环处理(分类)路径读取的字符串数组
     // struct stat pathstat[n_paths]; //优化掉，直接在for中创建临时变量，分给分类结构体数组
 
-    printf("stat判断分类:\n");
-
     // 此处定义结构体，放在了main函数前，向前回看结构体
     DVD docs[500];
     int n_docs = 0;
     DVD coms[500];
     int n_coms = 0;
+
+    printf("stat判断分类:\n");
 
     for (int i = 0; i < n_paths; i++) 
     {
@@ -275,7 +275,7 @@ void opposite(DVD* docs,int n_docs)
         docs[n_temp] = temp[n_temp];
     }
 }
-int maxlen(int data,int *max)
+void maxlen(int data,int *max)
 {   //比较 更新最大值
     int count = 0;
     if (!data) {
