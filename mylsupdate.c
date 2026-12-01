@@ -307,13 +307,40 @@ int main(int argc, char* argv[]) {
             printf("%s\n", docs[i].path);
         }
     }
-    //文件类结束，打印换行
-    printf("\n");
+    ////文件类结束，打印换行
+    //printf("\n");
 
     printf("--------------------\n");
 
-    //处理目录类
-    return 0;
+    // 处理目录类：1.排序（考虑参数：-t -r）
+    if (t_flag)     //时间序或字典序
+    {    
+        qsort(coms, n_coms, sizeof(DVD), cmp_time);
+    }
+    else
+    {
+        qsort(coms, n_coms, sizeof(DVD), cmp_name);
+    }
+
+    if (r_flag) 
+    {            // 倒序
+        opposite(coms, n_coms);
+    }
+
+    // 目录路径参数排序结果 ——报告
+    printf("目录路径参数排序结果:\n");
+    for (int i = 0; i < n_coms; i++) 
+    {
+        printf("%s\n", coms[i].path);
+    }
+    printf("--------------------\n");
+
+    //对每个目录依次处理
+    for (int i = 0; i < n_coms;i++)
+    {
+
+    }
+        return 0;
 }
 
 // 排序函数
