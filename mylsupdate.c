@@ -28,7 +28,10 @@ int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
 void maxlen(unsigned long long data, int* max);  // 比较、更新最大值函数声明
 void modetransfer(mode_t mode, char* str);  // 类型和权限翻译函数声明
-void content(DVD* coms,int a_flag); //处理目录类的函数声明
+void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
+    int i_flag,int s_flag,int l_flag,int th); //处理目录类的函数声明
+int CON_name(const void* a, const void* b); //字典序 文件类
+int CON_name(const void* a, const void* b); //时间序文件类
 
 int main(int argc, char* argv[]) {
     printf("hello world!\n");
@@ -347,12 +350,13 @@ int main(int argc, char* argv[]) {
     //对每个目录依次处理
     for (int i = 0; i < n_coms;i++)
     {
-        content(&coms[i],a_flag);
+        content(&coms[i],a_flag,t_flag,r_flag,R_flag,
+            i_flag,s_flag,l_flag,i);
     }
         return 0;
 }
 
-// 排序函数
+// 排序函数 文件类集合
 int cmp_name(const void *a,const void *b)
 {   // 字典序排序
     const DVD* aa = (const DVD*)a;
@@ -442,7 +446,36 @@ void modetransfer(mode_t mode,char* str)
 
     str[10] = '\0';
 }
-void content(DVD* coms,int a_flag)
+// 排序函数 目录类
+int CON_name(const void *a,const void *b)
+{   // 字典序排序
+    const CON* aa = (const CON*)a;
+    const CON* bb = (const CON*)b;
+    return strcoll(aa->name, bb->name);
+}
+int CON_time(const void *a,const void *b)
+{   // 时间序排序
+    const CON* aa = (const CON *)a;
+    const CON* bb = (const CON *)b;
+    if (aa->st.st_mtime != bb->st.st_mtime)
+    {
+        return (aa->st.st_mtime < bb->st.st_mtime) -
+               (aa->st.st_mtime > bb->st.st_mtime);  // 防溢出
+    }
+    return strcoll(aa->name, bb->name);
+}
+void oppositeCON(CON* docs, int n_docs) {  // 反序函数
+    for (int i = 0, j = n_docs - 1; i < j; i++, j--) {
+        CON t = docs[i];
+        docs[i] = docs[j];
+        docs[j] = t;
+    }
+}
+
+//--------------------------------------------------
+//处理目录类 函数
+void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
+    int i_flag,int s_flag,int l_flag,int th)
 {
     //打开
     DIR* dir = opendir(coms->path);
@@ -511,9 +544,152 @@ void content(DVD* coms,int a_flag)
     {
         printf("%s\n", cont[i].path);
     }
+    printf("--------------------\n");
     //排序
+    if (t_flag)
+    {
+        qsort(cont, n_cont, sizeof(CON), CON_time);
+    }
+    else
+    {
+        qsort(cont, n_cont, sizeof(CON), CON_name);
+    }
+    
+    if(r_flag)
+    {
+        oppositeCON(cont, n_cont);
+    }
+    // 排序结果 ——报告
+    printf("-----排序结果-----\n");
+    for (int i = 0; i < n_cont; i++) 
+    {
+        printf("%s\n", cont[i].path);
+    }
+    printf("--------------------\n");
 
+    //对齐
+    int max_ino = 0;
+    int max_blocks = 0;
+    int max_nlink = 0;
+    int max_uid = 0;
+    int max_gid = 0;
+    int max_size = 0;
 
+    int space_flag = 0;
+    int blockscount = 0;  // 总计
+    for (int i = 0; i < n_cont;i++)
+    {
+        unsigned long long int ino = cont[i].st.st_ino;
+        maxlen(ino, &max_ino);
+
+        unsigned long long int blocks = cont[i].st.st_blocks / 2;
+        blockscount += blocks;         
+        maxlen(blocks, &max_blocks);
+
+        unsigned long long int nlink = cont[i].st.st_nlink;
+        maxlen(nlink, &max_nlink);
+
+        unsigned long long int size = cont[i].st.st_size;
+        maxlen(size, &max_size);
+
+        struct passwd* uid;
+        uid = getpwuid(cont[i].st.st_uid);
+        int uidlen = strlen(uid->pw_name);
+        if(uidlen>max_uid)
+        {
+            max_uid = uidlen;
+        }
+
+        struct group* gid;
+        gid = getgrgid(cont[i].st.st_gid);
+        int gidlen = strlen(gid->gr_name);
+        if(gidlen>max_gid)
+        {
+            max_gid = gidlen;
+        }
+        if(!space_flag)
+        {
+            for (int ii = 0; cont[i].name[ii] != '\0';ii++)
+            {
+                if (cont[i].name[ii]==' ')
+                {
+                    space_flag = 1;
+                    break;
+                }
+            }
+        }
+    }
+    printf("%d %d %d %d %d %d\n", 
+        max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
+    printf("--------------------\n");
+
+    // 3.打印
+    printf("\n");
+    printf("%s:\n",coms->path);
+    if (s_flag)                          
+    {                                    
+        printf("总计 %d\n", blockscount);
+    }                                    
+    
+    for (int i = 0; i<n_cont;i++)
+    {
+        if (i_flag)  // inode
+        {
+            printf("%*lu ", max_ino, cont[i].st.st_ino);
+        }
+        if (s_flag)  // blocks
+        {
+            printf("%*lu ", max_blocks, cont[i].st.st_blocks / 2);
+        }
+
+        if (l_flag)
+        {
+            char str_mode[15];
+            modetransfer(cont[i].st.st_mode, str_mode);
+            printf("%s ", str_mode);
+
+            printf("%*lu ", max_nlink, cont[i].st.st_nlink);
+
+            struct passwd* uid;
+            uid = getpwuid(cont[i].st.st_uid);
+            printf("%*s ", max_uid, uid->pw_name);
+
+            struct group* gid;
+            gid = getgrgid(cont[i].st.st_gid);
+            printf("%*s ", max_gid, gid->gr_name);
+
+            printf("%*lu ", max_size, cont[i].st.st_size);
+
+            struct tm mtm;
+            localtime_r(&cont[i].st.st_mtime, &mtm);
+            char strtime[100];
+            setlocale(LC_TIME, "");
+            strftime(strtime, sizeof(strtime), "%b %e %H:%M", &mtm);
+            printf("%s ", strtime);
+        }
+        if(space_flag)
+        {
+            int temp_flag = 0;
+            for (int ii = 0; cont[i].name[ii] != '\0'; ii++) {
+                if (cont[i].name[ii] == ' ') {
+                    temp_flag = 1;
+                    break;
+                }
+            }
+            if(temp_flag)
+            {
+                printf("\'%s\'\n", cont[i].name);
+            }
+            else
+            {
+                printf(" %s\n", cont[i].name);
+            }
+        }
+        else
+        {
+            printf("%s\n", cont[i].name);
+        }
+    }
         free(cont);
     closedir(dir);
 }
