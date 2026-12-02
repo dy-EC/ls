@@ -500,6 +500,15 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
     printf("--------------------\n");
     printf("n_content统计个数:%d\n", n_content);
 
+    if(!n_content)//处理空文件夹
+    {
+        printf("\n");
+        printf("%s:\n", coms->path);
+        if (s_flag) {
+            printf("总计 %d\n", 0);
+        }
+        return;
+    }
     CON* cont = (CON*)malloc(n_content * sizeof(CON));
     int n_cont = 0;
     if(!cont) // 判败
@@ -689,6 +698,39 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         {
             printf("%s\n", cont[i].name);
         }
+    }
+    if(R_flag)
+    {
+        int n_coms = 0;
+        for (int i = 0; i < n_cont;i++)
+        {
+            if(S_ISDIR(cont[i].st.st_mode))
+            {
+                n_coms++;
+            }
+        }
+        if(!n_coms)
+        {
+            return;
+        }
+        n_coms = 0;
+        DVD* coms = (DVD*)malloc(n_coms * sizeof(DVD));
+        for (int i = 0; i < n_cont;i++)
+        {
+            if(S_ISDIR(cont[i].st.st_mode))
+            {
+                coms[n_coms].path = cont[i].path;
+                coms[n_coms].st = cont[i].st;
+                n_coms++;
+            }
+        }
+        //已经排序过了
+        for (int i = 0; i < n_coms;i++)
+        {
+            content(&coms[i],a_flag,t_flag,r_flag,R_flag,
+            i_flag,s_flag,l_flag,i);
+        }
+        free(coms);
     }
         free(cont);
     closedir(dir);
