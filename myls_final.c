@@ -10,6 +10,16 @@
 #include<locale.h>
 #include<dirent.h>
 
+#define CU "\033[1m"
+
+#define HONG "\033[1;31m"
+#define LV "\033[1;32m"
+#define HUANG "\033[1;33m"
+#define LAN "\033[1;34m"
+#define ZI "\033[1;35m"
+#define QING "\033[1;36m"
+#define END "\033[0m"
+
 typedef struct divide  // 用结构体储存分类 保留stat信息
 {
     char* path;
@@ -29,9 +39,14 @@ void opposite(DVD* docs, int n_docs); // 倒序函数声明
 void maxlen(unsigned long long data, int* max);  // 比较、更新最大值函数声明
 void modetransfer(mode_t mode, char* str);  // 类型和权限翻译函数声明
 void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
-    int i_flag,int s_flag,int l_flag,int th); //处理目录类的函数声明
+    int i_flag,int s_flag,int l_flag,int th,int sametypeNUM,int n_docs); //处理目录类的函数声明
 int CON_name(const void* a, const void* b); //字典序 文件类
-int CON_name(const void* a, const void* b); //时间序文件类
+int CON_time(const void* a, const void* b); //时间序文件类
+int cmp_name_r(const void* a, const void* b);
+int cmp_time_r(const void* a, const void* b);
+int CON_name_r(const void* a, const void* b);
+int CON_time_r(const void* a, const void* b);
+void printname(int space_flag, char* name, mode_t mode);
 
 int main(int argc, char* argv[]) {
     // printf("hello world!\n");
@@ -75,7 +90,8 @@ int main(int argc, char* argv[]) {
                     case 'i': i_flag = 1; break;
                     case 's': s_flag = 1; break;
                     default:
-                        printf("未定义选项：%c\n", arg[j]);
+                        printf("ls: 无效的选项 -- %c\n请尝试执行 \"ls --help\" 来获取更多信息。\n", arg[j]);
+                        return 0;
                 }
             }
         }
@@ -113,7 +129,7 @@ int main(int argc, char* argv[]) {
     DVD coms[500];
     int n_coms = 0;
 
-    //printf("stat判断分类:\n");
+    // printf("stat判断分类:\n");
 
     for (int i = 0; i < n_paths; i++) 
     {
@@ -147,7 +163,7 @@ int main(int argc, char* argv[]) {
     }
 
     //路径分类结果 ——报告
-    //printf("\n文件类分类结果：数量：%d\n", n_docs);
+    // printf("\n文件类分类结果：数量：%d\n", n_docs);
     // for (int i = 0; i < n_docs; i++) 
     // {
     //     printf("%s\n",docs[i].path);
@@ -163,17 +179,32 @@ int main(int argc, char* argv[]) {
     setlocale(LC_COLLATE, "");// 优化字典序：仿ls(中文在前，不区分大小写)
     if(t_flag)
     {           // 时间顺序从新到旧
-        qsort(docs, n_docs, sizeof(DVD), cmp_time);
+        if(r_flag)
+        {
+            qsort(docs, n_docs, sizeof(DVD), cmp_time_r);
+        }
+        else
+        {
+            qsort(docs, n_docs, sizeof(DVD), cmp_time);
+        }
     }
     else
     {           // 字典序
-        qsort(docs, n_docs, sizeof(DVD), cmp_name);
+        if(r_flag)
+        {
+            qsort(docs, n_docs, sizeof(DVD), cmp_name);
+        }
+        else
+        {
+            qsort(docs, n_docs, sizeof(DVD), cmp_name);
+        }
+        
     }
 
-    if(r_flag)
-    {           // 倒序
-        opposite(docs, n_docs);
-    }
+    // if(r_flag)
+    // {           // 倒序
+    //     opposite(docs, n_docs);
+    // }
 
     // 文件类排序结果 ——报告
     // printf("文件类排序结果:\n");
@@ -296,28 +327,7 @@ int main(int argc, char* argv[]) {
             printf("%s ", strtime);
         }
         //判断文件名是否有空格->加单引号
-        if(space_flag)
-        {
-            int temp_flag = 0;
-            for (int ii = 0; docs[i].path[ii] != '\0'; ii++) {
-                if (docs[i].path[ii] == ' ') {
-                    temp_flag = 1;
-                    break;
-                }
-            }
-            if(temp_flag)
-            {
-                printf("\'%s\'\n", docs[i].path);
-            }
-            else
-            {
-                printf(" %s\n", docs[i].path);
-            }
-        }
-        else
-        {
-            printf("%s\n", docs[i].path);
-        }
+        printname(space_flag, docs[i].path, docs[i].st.st_mode);
     }
     ////文件类结束，打印换行
     //printf("\n");
@@ -327,17 +337,32 @@ int main(int argc, char* argv[]) {
     // 处理目录类：1.排序（考虑参数：-t -r）
     if (t_flag)     //时间序或字典序
     {    
-        qsort(coms, n_coms, sizeof(DVD), cmp_time);
+        if(r_flag)
+        {
+            qsort(coms, n_coms, sizeof(DVD), cmp_time_r);
+        }
+        else
+        {
+            qsort(coms, n_coms, sizeof(DVD), cmp_time);
+        }
+        
     }
     else
     {
-        qsort(coms, n_coms, sizeof(DVD), cmp_name);
+        if(r_flag)
+        {
+            qsort(coms, n_coms, sizeof(DVD), cmp_name_r);
+        }
+        else
+        {
+            qsort(coms, n_coms, sizeof(DVD), cmp_name);
+        }
     }
 
-    if (r_flag) 
-    {            // 倒序
-        opposite(coms, n_coms);
-    }
+    // if (r_flag) 
+    // {            // 倒序
+    //     opposite(coms, n_coms);
+    // }
 
     // 目录路径参数排序结果 ——报告
     // printf("目录路径参数排序结果:\n");
@@ -351,7 +376,7 @@ int main(int argc, char* argv[]) {
     for (int i = 0; i < n_coms;i++)
     {
         content(&coms[i],a_flag,t_flag,r_flag,R_flag,
-            i_flag,s_flag,l_flag,i);
+            i_flag,s_flag,l_flag,i,n_coms,n_docs);
     }
         return 0;
 }
@@ -373,6 +398,21 @@ int cmp_time(const void *a,const void *b)
                (aa->st.st_mtime > bb->st.st_mtime);  // 防溢出
     }
     return strcoll(aa->path, bb->path);
+}
+//直接版逆序
+int cmp_name_r(const void* a, const void* b) {  // 字典序排序
+    const DVD* aa = (const DVD*)a;
+    const DVD* bb = (const DVD*)b;
+    return -strcoll(aa->path, bb->path);
+}
+int cmp_time_r(const void* a, const void* b) {  // 时间序排序
+    const DVD* aa = (const DVD*)a;
+    const DVD* bb = (const DVD*)b;
+    if (aa->st.st_mtime != bb->st.st_mtime) {
+        return -((aa->st.st_mtime < bb->st.st_mtime) -
+               (aa->st.st_mtime > bb->st.st_mtime));  // 防溢出
+    }
+    return -strcoll(aa->path, bb->path);
 }
 
 void opposite(DVD* docs,int n_docs)
@@ -464,6 +504,21 @@ int CON_time(const void *a,const void *b)
     }
     return strcoll(aa->name, bb->name);
 }
+//直接版逆序2目录
+int CON_name_r(const void* a, const void* b) {  // 字典序排序
+    const CON* aa = (const CON*)a;
+    const CON* bb = (const CON*)b;
+    return -strcoll(aa->name, bb->name);
+}
+int CON_time_r(const void* a, const void* b) {  // 时间序排序
+    const CON* aa = (const CON*)a;
+    const CON* bb = (const CON*)b;
+    if (aa->st.st_mtime != bb->st.st_mtime) {
+        return -((aa->st.st_mtime < bb->st.st_mtime) -
+               (aa->st.st_mtime > bb->st.st_mtime));  // 防溢出
+    }
+    return strcoll(aa->name, bb->name);
+}
 void oppositeCON(CON* docs, int n_docs) {  // 反序函数
     for (int i = 0, j = n_docs - 1; i < j; i++, j--) {
         CON t = docs[i];
@@ -471,11 +526,122 @@ void oppositeCON(CON* docs, int n_docs) {  // 反序函数
         docs[j] = t;
     }
 }
-
+void printname(int space_flag,char* name,mode_t mode)
+{
+    if(space_flag)
+        {
+            int temp_flag = 0;
+            for (int ii = 0; name[ii] != '\0'; ii++) {
+                if (name[ii] == ' ') {
+                    temp_flag = 1;
+                    break;
+                }
+            }
+            if(temp_flag)
+            {
+                if(S_ISREG(mode))
+                {
+                    if (mode & (S_IXUSR |S_IXGRP | S_IXOTH))
+                                              {
+                        printf(LV "\'%s\'\n" END, name);
+                                              }else
+                                              {
+                        printf("\'%s\'\n", name);
+                                              }
+                        
+                }
+                else if(S_ISDIR(mode))
+                {
+                    printf(LAN "\'%s\'\n" END, name);
+                }
+                else if(S_ISLNK(mode))
+                {
+                    printf(QING "\'%s\'\n" END, name);
+                }
+                else if(S_ISBLK(mode) || S_ISCHR(mode))
+                {
+                    printf(HUANG "\'%s\'\n" END, name);
+                }
+                else if(S_ISSOCK(mode) ||S_ISFIFO(mode))
+                {
+                    printf(ZI "\'%s\'\n" END, name);
+                }
+                else{
+                    printf("\'%s\'\n", name);
+                }
+            }
+            else
+            {
+                if(S_ISREG(mode))
+                {
+                    if (mode & (S_IXUSR |S_IXGRP | S_IXOTH))
+                                              {
+                        printf(LV " %s\n" END, name);
+                                              }else
+                                              {
+                        printf(" %s\n", name);
+                                              }
+                        
+                }
+                else if(S_ISDIR(mode))
+                {
+                    printf(LAN " %s\n" END, name);
+                }
+                else if(S_ISLNK(mode))
+                {
+                    printf(QING " %s\n" END, name);
+                }
+                else if(S_ISBLK(mode) || S_ISCHR(mode))
+                {
+                    printf(HUANG " %s\n" END, name);
+                }
+                else if(S_ISSOCK(mode) ||S_ISFIFO(mode))
+                {
+                    printf(ZI " %s\n" END, name);
+                }
+                else{
+                    printf(" %s\n", name);
+                }
+            }
+        }
+        else
+        {
+            if(S_ISREG(mode))
+                {
+                    if (mode & (S_IXUSR |S_IXGRP | S_IXOTH))
+                                              {
+                        printf(LV "%s\n" END, name);
+                                              }else
+                                              {
+                        printf("%s\n", name);
+                                              }
+                        
+                }
+                else if(S_ISDIR(mode))
+                {
+                    printf(LAN "%s\n" END, name);
+                }
+                else if(S_ISLNK(mode))
+                {
+                    printf(QING "%s\n" END, name);
+                }
+                else if(S_ISBLK(mode) || S_ISCHR(mode))
+                {
+                    printf(HUANG "%s\n" END, name);
+                }
+                else if(S_ISSOCK(mode) ||S_ISFIFO(mode))
+                {
+                    printf(ZI "%s\n" END, name);
+                }
+                else{
+                    printf("%s\n", name);
+                }
+        }
+}
 //--------------------------------------------------
 //处理目录类 函数
 void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
-    int i_flag,int s_flag,int l_flag,int th)
+    int i_flag,int s_flag,int l_flag,int th,int sametypeNUM,int n_docs)
 {
     //打开
     DIR* dir = opendir(coms->path);
@@ -555,20 +721,34 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
     //     printf("%s\n", cont[i].path);
     // }
     // printf("--------------------\n");
-    // //排序
+    //排序
     if (t_flag)
     {
-        qsort(cont, n_cont, sizeof(CON), CON_time);
+        if(r_flag)
+        {
+            qsort(cont, n_cont, sizeof(CON), CON_time_r);
+        }
+        else
+        {
+            qsort(cont, n_cont, sizeof(CON), CON_time);
+        }
     }
     else
     {
-        qsort(cont, n_cont, sizeof(CON), CON_name);
+        if(r_flag)
+        {
+            qsort(cont, n_cont, sizeof(CON), CON_name_r);
+        }
+        else
+        {
+            qsort(cont, n_cont, sizeof(CON), CON_name);
+        }
     }
     
-    if(r_flag)
-    {
-        oppositeCON(cont, n_cont);
-    }
+    // if(r_flag)
+    // {
+    //     oppositeCON(cont, n_cont);
+    // }
     // 排序结果 ——报告
     // printf("-----排序结果-----\n");
     // for (int i = 0; i < n_cont; i++) 
@@ -634,9 +814,15 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
     // printf("--------------------\n");
 
     // 3.打印
-    printf("\n");
-    printf("%s:\n",coms->path);
-    if (s_flag)                          
+    if (th || n_docs)
+    {
+        printf("\n");
+    }
+    if(sametypeNUM!=1)
+    {
+        printf("%s:\n",coms->path);
+    }
+    if (s_flag||l_flag)                          
     {                                    
         printf("总计 %d\n", blockscount);
     }                                    
@@ -677,28 +863,7 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
             strftime(strtime, sizeof(strtime), "%b %e %H:%M", &mtm);
             printf("%s ", strtime);
         }
-        if(space_flag)
-        {
-            int temp_flag = 0;
-            for (int ii = 0; cont[i].name[ii] != '\0'; ii++) {
-                if (cont[i].name[ii] == ' ') {
-                    temp_flag = 1;
-                    break;
-                }
-            }
-            if(temp_flag)
-            {
-                printf("\'%s\'\n", cont[i].name);
-            }
-            else
-            {
-                printf(" %s\n", cont[i].name);
-            }
-        }
-        else
-        {
-            printf("%s\n", cont[i].name);
-        }
+        printname(space_flag, cont[i].name, cont[i].st.st_mode);
     }
     if(R_flag)
     {
@@ -735,11 +900,11 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
                 }
             }
         }
-        //已经排序过了
+        // 已经排序过了 直接处理
         for (int i = 0; i < n_coms;i++)
         {
             content(&coms[i],a_flag,t_flag,r_flag,R_flag,
-            i_flag,s_flag,l_flag,i);
+            i_flag,s_flag,l_flag,i,n_coms,1);
         }
         free(coms);
     }

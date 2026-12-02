@@ -31,7 +31,7 @@ void modetransfer(mode_t mode, char* str);
 void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
     int i_flag,int s_flag,int l_flag,int th);
 int CON_name(const void* a, const void* b);
-int CON_name(const void* a, const void* b);
+int CON_time(const void* a, const void* b);
 
 int main(int argc, char* argv[]) {
     int a_flag = 0;
@@ -364,7 +364,7 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
     {
         printf("\n");
         printf("%s:\n", coms->path);
-        if (s_flag) {
+        if (s_flag||l_flag) {
             printf("总计 %d\n", 0);
         }
         closedir(dir);
@@ -461,11 +461,10 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
     }
     printf("\n");
     printf("%s:\n",coms->path);
-    if (s_flag)                          
-    {                                    
+    if (s_flag || l_flag) {
         printf("总计 %d\n", blockscount);
-    }                                    
-    
+    }
+
     for (int i = 0; i<n_cont;i++)
     {
         if (i_flag)
