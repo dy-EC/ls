@@ -507,6 +507,7 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         if (s_flag) {
             printf("总计 %d\n", 0);
         }
+        closedir(dir);
         return;
     }
     CON* cont = (CON*)malloc(n_content * sizeof(CON));
@@ -706,7 +707,10 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         {
             if(S_ISDIR(cont[i].st.st_mode))
             {
-                n_coms++;
+                if(strcmp(cont[i].name, ".") && strcmp(cont[i].name, ".."))
+                {
+                    n_coms++;
+                }
             }
         }
         if(!n_coms)
@@ -716,14 +720,17 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         
         DVD* coms = (DVD*)malloc(n_coms * sizeof(DVD));
         n_coms = 0;
-        
+
         for (int i = 0; i < n_cont;i++)
         {
             if(S_ISDIR(cont[i].st.st_mode))
             {
+                if(strcmp(cont[i].name, ".") && strcmp(cont[i].name, ".."))
+                {
                 coms[n_coms].path = cont[i].path;
                 coms[n_coms].st = cont[i].st;
                 n_coms++;
+                }
             }
         }
         //已经排序过了
