@@ -715,6 +715,8 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         }
         if(!n_coms)
         {
+            free(cont);
+            closedir(dir);
             return;
         }
         
