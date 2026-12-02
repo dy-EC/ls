@@ -439,7 +439,7 @@ void modetransfer(mode_t mode,char* str)
 
     str[7] = (mode & S_IROTH) ? 'r' : '-';
     str[8] = (mode & S_IWOTH) ? 'w' : '-';
-    if (mode & S_ISVTX) /* sticky */
+    if (mode & S_ISVTX)
         str[9] = (mode & S_IXOTH) ? 't' : 'T';
     else
         str[9] = (mode & S_IXOTH) ? 'x' : '-';

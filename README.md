@@ -11,25 +11,33 @@
 
 ### 访问myls的代码，请查看：
 
-mylsupdate.c  // ls命令的实现与更新（包含各种printf报告，可以监控代码的运行行为）
+mylsupdate.c    
+ // ls命令的实现与更新（包含各种printf报告，可以监控代码的运行行为）
 
-myls_final.c  // 最终可运行版（注释掉报告printf，输出格式变为真ls）
+myls_final.c   
+ // 最终可运行版（注释掉报告printf，输出格式变为真ls）
 
-myls_final_clear.c // 最终版（删去了功能外的printf报告，只保留了代码与注释）
+myls_final_clear.c     
+ // 最终版（删去了功能外的printf报告，只保留了代码与注释）
 
 
 
 ### 全部代码文件（按创建时间顺序）
 
-myls.c  // ls最小实现
+myls.c      
+// ls最小实现
 
-mylsupdate.c  // ls命令的实现与更新
+mylsupdate.c    
+// ls命令的实现与更新
 
-myls_final.c  // 最终可运行版
+myls_final.c    
+ // 最终可运行版
 
-myls_final_clear.c // 最终版（删去了功能外的printf报告）
+myls_final_clear.c      
+// 最终版（删去了功能外的printf报告）
 
-myls_final_onlycode.c // 最终版（删去注释版。。。只能观赏不能阅读的版本）
+myls_final_onlycode.c       
+// 最终版（删去注释版。。。只能观赏不能阅读的版本）
 
 
 
