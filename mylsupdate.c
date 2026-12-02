@@ -16,10 +16,16 @@ typedef struct divide  // 用结构体储存分类 保留stat信息
     struct stat st;
 } DVD;
 
+typedef struct content  // 用结构体储存打开目录里的文件 存入stat信息
+{
+    char path[256];
+    struct stat st;
+} CON;
+
 int cmp_name(const void* a, const void* b); // 字典序比较函数声明
 int cmp_time(const void* a, const void* b); // 时间序比较函数声明
 void opposite(DVD* docs, int n_docs); // 倒序函数声明
-void maxlen(int data, int* max); //比较、更新最大值函数声明
+void maxlen(unsigned long long data, int* max);  // 比较、更新最大值函数声明
 void modetransfer(mode_t mode, char* str);  // 类型和权限翻译函数声明
 void content(DVD* coms,int a_flag); //处理目录类的函数声明
 
@@ -191,20 +197,20 @@ int main(int argc, char* argv[]) {
     for (int i = 0; i < n_docs; i++) 
     {
         // ino最长对齐
-        unsigned long int ino = docs[i].st.st_ino;
+        unsigned long long int ino = docs[i].st.st_ino;
         maxlen(ino, &max_ino);
 
         // blocks最长对齐
-        unsigned long int blocks = docs[i].st.st_blocks/2;
+        unsigned long long int blocks = docs[i].st.st_blocks/2;
         blockscount += blocks;
         maxlen(blocks, &max_blocks);
 
         // nlink
-        unsigned long int nlink = docs[i].st.st_nlink;
+        unsigned long long int nlink = docs[i].st.st_nlink;
         maxlen(nlink, &max_nlink);
 
         // size
-        unsigned long int size = docs[i].st.st_size;
+        unsigned long long int size = docs[i].st.st_size;
         maxlen(size, &max_size);
 
         //uid
@@ -250,12 +256,12 @@ int main(int argc, char* argv[]) {
     {
         if(i_flag) // inode
         {
-            printf("%*ld ", max_ino, docs[i].st.st_ino);
+            printf("%*lu ", max_ino, docs[i].st.st_ino);
         }
 
         if(s_flag) // blocks
         {
-            printf("%*ld ", max_blocks, docs[i].st.st_blocks/2);
+            printf("%*lu ", max_blocks, docs[i].st.st_blocks/2);
         }
 
         if(l_flag) //-l
@@ -266,7 +272,7 @@ int main(int argc, char* argv[]) {
             modetransfer(docs[i].st.st_mode, str_mode);
             printf("%s ", str_mode);
             //nlink
-            printf("%*ld ", max_nlink, docs[i].st.st_nlink);
+            printf("%*lu ", max_nlink, docs[i].st.st_nlink);
             //uid
             struct passwd* uid;
             uid = getpwuid(docs[i].st.st_uid);
@@ -276,7 +282,7 @@ int main(int argc, char* argv[]) {
             gid = getgrgid(docs[i].st.st_gid);
             printf("%*s ", max_gid, gid->gr_name);
             //size
-            printf("%*ld ", max_size, docs[i].st.st_size);
+            printf("%*lu ", max_size, docs[i].st.st_size);
             //mtime
             struct tm mtm;
             localtime_r(&docs[i].st.st_mtime, &mtm);
@@ -378,7 +384,7 @@ void opposite(DVD* docs,int n_docs)
         docs[n_temp] = temp[n_temp];
     }
 }
-void maxlen(int data,int *max)
+void maxlen(unsigned long long data,int *max)
 {   //比较 更新最大值
     int count = 0;
     if (!data) {
@@ -451,12 +457,12 @@ void content(DVD* coms,int a_flag)
         n_content++;
     }
     printf("n_content:%d\n", n_content);
-    DVD* cont = (DVD*)malloc(n_content * sizeof(DVD));
+    CON* cont = (CON*)malloc(n_content * sizeof(CON));
     int n_cont = 0;
     closedir(dir);
 
-    DIR* dir1 = opendir(coms->path);
     // 再次读取，写入信息 (注意-a)
+    DIR* dir1 = opendir(coms->path);
     while((read=readdir(dir1))!=NULL)
     {
         //判-a
