@@ -192,7 +192,7 @@ int main(int argc, char* argv[]) {
     {           // 字典序
         if(r_flag)
         {
-            qsort(docs, n_docs, sizeof(DVD), cmp_name);
+            qsort(docs, n_docs, sizeof(DVD), cmp_name_r);
         }
         else
         {
