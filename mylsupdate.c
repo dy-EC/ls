@@ -373,16 +373,23 @@ int cmp_time(const void *a,const void *b)
 
 void opposite(DVD* docs,int n_docs)
 {   //反序函数
-    DVD temp[500];
-    int n_temp = 0;
-    for (; n_temp < n_docs;n_temp++)
+    // DVD temp[500];
+    // int n_temp = 0;
+    // for (; n_temp < n_docs;n_temp++)
+    // {
+    //     temp[n_temp] = docs[n_docs-1-n_temp];
+    // }
+    // n_temp--;
+    // for (; n_temp >= 0; n_temp--) 
+    // {
+    //     docs[n_temp] = temp[n_temp];
+    // }
+    //重写
+    for (int i = 0, j = n_docs - 1; i < j; i++, j--) 
     {
-        temp[n_temp] = docs[n_docs-1-n_temp];
-    }
-    n_temp--;
-    for (; n_temp >= 0; n_temp--) 
-    {
-        docs[n_temp] = temp[n_temp];
+        DVD t = docs[i];
+        docs[i] = docs[j];
+        docs[j] = t;
     }
 }
 void maxlen(unsigned long long data,int *max)
