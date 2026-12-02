@@ -18,7 +18,8 @@ typedef struct divide  // 用结构体储存分类 保留stat信息
 
 typedef struct content  // 用结构体储存打开目录里的文件 存入stat信息
 {
-    char path[256];
+    char path[512];
+    char name[256];
     struct stat st;
 } CON;
 
@@ -456,14 +457,22 @@ void content(DVD* coms,int a_flag)
         }
         n_content++;
     }
-    printf("n_content:%d\n", n_content);
+    printf("--------------------\n");
+    printf("n_content统计个数:%d\n", n_content);
+
     CON* cont = (CON*)malloc(n_content * sizeof(CON));
     int n_cont = 0;
-    closedir(dir);
+    if(!cont) // 判败
+    {
+        perror("malloc CON");
+        closedir(dir);
+        return;
+    }
 
+    rewinddir(dir);
     // 再次读取，写入信息 (注意-a)
-    DIR* dir1 = opendir(coms->path);
-    while((read=readdir(dir1))!=NULL)
+    
+    while((read=readdir(dir))!=NULL)
     {
         //判-a
         if(!a_flag&&(read->d_name[0]=='.'))
@@ -471,7 +480,10 @@ void content(DVD* coms,int a_flag)
             continue;
         }
         //cont[n_cont].path = read->d_name;
-        strcpy(cont[n_cont].path, read->d_name);
+        strcpy(cont[n_cont].name, read->d_name);
+        strcpy(cont[n_cont].path, coms->path);
+        strcat(cont[n_cont].path, "/");
+        strcat(cont[n_cont].path, cont[n_cont].name);  // 拼接目录路径
 
         // 调用stat,同时判败。并且写入cont数组
         struct stat pathstat;
@@ -492,5 +504,5 @@ void content(DVD* coms,int a_flag)
     }
 
         free(cont);
-    closedir(dir1);
+    closedir(dir);
 }
