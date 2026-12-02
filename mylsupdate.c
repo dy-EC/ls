@@ -713,8 +713,10 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         {
             return;
         }
-        n_coms = 0;
+        
         DVD* coms = (DVD*)malloc(n_coms * sizeof(DVD));
+        n_coms = 0;
+
         for (int i = 0; i < n_cont;i++)
         {
             if(S_ISDIR(cont[i].st.st_mode))
@@ -727,6 +729,7 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         //已经排序过了
         for (int i = 0; i < n_coms;i++)
         {
+            
             content(&coms[i],a_flag,t_flag,r_flag,R_flag,
             i_flag,s_flag,l_flag,i);
         }

@@ -34,16 +34,16 @@ int CON_name(const void* a, const void* b); //字典序 文件类
 int CON_name(const void* a, const void* b); //时间序文件类
 
 int main(int argc, char* argv[]) {
-    printf("hello world!\n");
-    printf("--------------------\n");
+    // printf("hello world!\n");
+    // printf("--------------------\n");
 
-    // 终端输入检测 ———报告
-    printf("终端接收参数统计：\n");
-    printf("argc=%d\n", argc);
-    for (int i = 0; i < argc; i++) {
-        printf("%s\n", argv[i]);
-    }
-    printf("--------------------\n");
+    // // 终端输入检测 ———报告
+    // printf("终端接收参数统计：\n");
+    // printf("argc=%d\n", argc);
+    // for (int i = 0; i < argc; i++) {
+    //     printf("%s\n", argv[i]);
+    // }
+    // printf("--------------------\n");
 
     // 选项统计 (假设 参数只有-a等-加字母的选项参数，和路径参数，且用户不会输错)
     int a_flag = 0;
@@ -94,15 +94,15 @@ int main(int argc, char* argv[]) {
     }
 
     // 参数和路径读取结果 ———报告
-    printf("选项激活状态统计：\na:%d\nl:%d\nR:%d\nt:%d\nr:%d\ni:%d\ns:%d\n", 
-        a_flag, l_flag, R_flag, t_flag,r_flag, i_flag, s_flag);
-    printf("路径统计：\n");
-    printf("路径数：%d\n", n_paths);
-    for (int i = 0; i < n_paths; i++) 
-    {
-        printf("%s\n", paths[i]);
-    }
-    printf("--------------------\n");
+    // printf("选项激活状态统计：\na:%d\nl:%d\nR:%d\nt:%d\nr:%d\ni:%d\ns:%d\n", 
+    //     a_flag, l_flag, R_flag, t_flag,r_flag, i_flag, s_flag);
+    // printf("路径统计：\n");
+    // printf("路径数：%d\n", n_paths);
+    // for (int i = 0; i < n_paths; i++) 
+    // {
+    //     printf("%s\n", paths[i]);
+    // }
+    // printf("--------------------\n");
 
     // 循环处理(分类)路径读取的字符串数组
     // struct stat pathstat[n_paths]; //优化掉，直接在for中创建临时变量，分给分类结构体数组
@@ -113,7 +113,7 @@ int main(int argc, char* argv[]) {
     DVD coms[500];
     int n_coms = 0;
 
-    printf("stat判断分类:\n");
+    //printf("stat判断分类:\n");
 
     for (int i = 0; i < n_paths; i++) 
     {
@@ -128,14 +128,14 @@ int main(int argc, char* argv[]) {
         // 判路径类型 并分类
         if(S_ISREG(pathstat.st_mode))
         {
-            printf("这是个普通文件:     %s\n",paths[i]);
+            //printf("这是个普通文件:     %s\n",paths[i]);
             docs[n_docs].path = paths[i];
             docs[n_docs].st = pathstat;
             n_docs++;
         }
         else if (S_ISDIR(pathstat.st_mode)) 
         {
-            printf("这是个目录:         %s\n", paths[i]);
+            //printf("这是个目录:         %s\n", paths[i]);
             coms[n_coms].path = paths[i];
             coms[n_coms].st = pathstat;
             n_coms++;
@@ -147,17 +147,17 @@ int main(int argc, char* argv[]) {
     }
 
     //路径分类结果 ——报告
-    printf("\n文件类分类结果：数量：%d\n", n_docs);
-    for (int i = 0; i < n_docs; i++) 
-    {
-        printf("%s\n",docs[i].path);
-    }
-    printf("目录类分类结果：数量：%d\n", n_coms);
-    for (int i = 0; i < n_coms; i++) 
-    {
-        printf("%s\n",coms[i].path);
-    }
-    printf("--------------------\n");
+    //printf("\n文件类分类结果：数量：%d\n", n_docs);
+    // for (int i = 0; i < n_docs; i++) 
+    // {
+    //     printf("%s\n",docs[i].path);
+    // }
+    // printf("目录类分类结果：数量：%d\n", n_coms);
+    // for (int i = 0; i < n_coms; i++) 
+    // {
+    //     printf("%s\n",coms[i].path);
+    // }
+    // printf("--------------------\n");
 
     // 处理文件类：1.排序（考虑参数：-t -r）
     setlocale(LC_COLLATE, "");// 优化字典序：仿ls(中文在前，不区分大小写)
@@ -176,13 +176,13 @@ int main(int argc, char* argv[]) {
     }
 
     // 文件类排序结果 ——报告
-    printf("文件类排序结果:\n");
-    for (int i = 0; i < n_docs;i++)
-    {
-        printf("%s\n", docs[i].path);
-        // printf("  %ld\n", docs[i].st.st_mtime);
-    }
-    printf("--------------------\n");
+    // printf("文件类排序结果:\n");
+    // for (int i = 0; i < n_docs;i++)
+    // {
+    //     printf("%s\n", docs[i].path);
+    //     // printf("  %ld\n", docs[i].st.st_mtime);
+    // }
+    // printf("--------------------\n");
 
     // 2.对齐：（考虑参数(先后顺序):-i -s -l，若无则直接跳过此步骤）
     int max_ino     =   0;
@@ -247,9 +247,9 @@ int main(int argc, char* argv[]) {
             }
         }
     }
-    printf("%d %d %d %d %d %d\n", 
-        max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
-    printf("--------------------\n");
+    // printf("%d %d %d %d %d %d\n", 
+    //     max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
+    // printf("--------------------\n");
 
     // 3.打印
     // if (s_flag) 
@@ -322,7 +322,7 @@ int main(int argc, char* argv[]) {
     ////文件类结束，打印换行
     //printf("\n");
 
-    printf("--------------------\n");
+    // printf("--------------------\n");
 
     // 处理目录类：1.排序（考虑参数：-t -r）
     if (t_flag)     //时间序或字典序
@@ -340,12 +340,12 @@ int main(int argc, char* argv[]) {
     }
 
     // 目录路径参数排序结果 ——报告
-    printf("目录路径参数排序结果:\n");
-    for (int i = 0; i < n_coms; i++) 
-    {
-        printf("%s\n", coms[i].path);
-    }
-    printf("--------------------\n");
+    // printf("目录路径参数排序结果:\n");
+    // for (int i = 0; i < n_coms; i++) 
+    // {
+    //     printf("%s\n", coms[i].path);
+    // }
+    // printf("--------------------\n");
 
     //对每个目录依次处理
     for (int i = 0; i < n_coms;i++)
@@ -497,8 +497,8 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         }
         n_content++;
     }
-    printf("--------------------\n");
-    printf("n_content统计个数:%d\n", n_content);
+    // printf("--------------------\n");
+    // printf("n_content统计个数:%d\n", n_content);
 
     if(!n_content)//处理空文件夹
     {
@@ -548,13 +548,13 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         n_cont++;
     }
     //写入结果 ——报告
-    printf("写入结果：数量：%d\n", n_cont);
-    for (int i = 0; i < n_cont;i++)
-    {
-        printf("%s\n", cont[i].path);
-    }
-    printf("--------------------\n");
-    //排序
+    // printf("写入结果：数量：%d\n", n_cont);
+    // for (int i = 0; i < n_cont;i++)
+    // {
+    //     printf("%s\n", cont[i].path);
+    // }
+    // printf("--------------------\n");
+    // //排序
     if (t_flag)
     {
         qsort(cont, n_cont, sizeof(CON), CON_time);
@@ -569,12 +569,12 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         oppositeCON(cont, n_cont);
     }
     // 排序结果 ——报告
-    printf("-----排序结果-----\n");
-    for (int i = 0; i < n_cont; i++) 
-    {
-        printf("%s\n", cont[i].path);
-    }
-    printf("--------------------\n");
+    // printf("-----排序结果-----\n");
+    // for (int i = 0; i < n_cont; i++) 
+    // {
+    //     printf("%s\n", cont[i].path);
+    // }
+    // printf("--------------------\n");
 
     //对齐
     int max_ino = 0;
@@ -628,9 +628,9 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
             }
         }
     }
-    printf("%d %d %d %d %d %d\n", 
-        max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
-    printf("--------------------\n");
+    // printf("%d %d %d %d %d %d\n", 
+    //     max_ino,max_blocks,max_nlink,max_size,max_uid,max_gid);
+    // printf("--------------------\n");
 
     // 3.打印
     printf("\n");
@@ -713,8 +713,10 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         {
             return;
         }
-        n_coms = 0;
+        
         DVD* coms = (DVD*)malloc(n_coms * sizeof(DVD));
+        n_coms = 0;
+        
         for (int i = 0; i < n_cont;i++)
         {
             if(S_ISDIR(cont[i].st.st_mode))
