@@ -489,8 +489,10 @@ void content(DVD* coms,int a_flag)
         //cont[n_cont].path = read->d_name;
         strcpy(cont[n_cont].name, read->d_name);
         strcpy(cont[n_cont].path, coms->path);
-        strcat(cont[n_cont].path, "/");
-        strcat(cont[n_cont].path, cont[n_cont].name);  // 拼接目录路径
+        // strcat(cont[n_cont].path, "/");
+        // strcat(cont[n_cont].path, cont[n_cont].name);  // 拼接目录路径
+        snprintf(cont[n_cont].path, sizeof(cont[n_cont].path), "%s/%s",
+                 coms->path, read->d_name);
 
         // 调用stat,同时判败。并且写入cont数组
         struct stat pathstat;
@@ -509,6 +511,8 @@ void content(DVD* coms,int a_flag)
     {
         printf("%s\n", cont[i].path);
     }
+    //排序
+
 
         free(cont);
     closedir(dir);
