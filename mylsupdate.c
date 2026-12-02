@@ -715,6 +715,8 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
         }
         if(!n_coms)
         {
+            free(cont);
+            closedir(dir);
             return;
         }
         
@@ -733,7 +735,7 @@ void content(DVD* coms,int a_flag,int t_flag,int r_flag,int R_flag,
                 }
             }
         }
-        //已经排序过了
+        // 已经排序过了 直接处理
         for (int i = 0; i < n_coms;i++)
         {
             content(&coms[i],a_flag,t_flag,r_flag,R_flag,
